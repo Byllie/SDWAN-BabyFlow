@@ -38,6 +38,7 @@ for i in $(seq 1 30); do
 done
 
 ovs-vsctl --may-exist --no-wait add-br br0
+ovs-vsctl --no-wait set bridge br0 protocols=OpenFlow13
 
 for i in $(seq 1 15); do
   ip link set br0 up 2>/dev/null && break
