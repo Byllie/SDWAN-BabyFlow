@@ -1,0 +1,19 @@
+FROM python:latest
+
+RUN apt-get update -qq \
+ && apt-get install -y -qq --no-install-recommends \
+        iproute2 \
+        iperf3 \
+        iputils-ping \
+        net-tools \
+        openvswitch-switch \
+        python3-pip \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --upgrade pip 
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+
+CMD [ "sleep", "1d" ]
+
