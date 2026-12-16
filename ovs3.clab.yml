@@ -7,20 +7,44 @@ topology:
   nodes:
     A:
       kind: linux
+      env:
+        MGMT_IP: 10.10.10.2/30
+        MGMT_PORT: eth4
     B:
       kind: linux
+      env:
+        MGMT_IP: 10.10.10.6/30
+        MGMT_PORT: eth4
     C:
       kind: linux
+      env:
+        MGMT_IP: 10.10.10.10/30
+        MGMT_PORT: eth4
     PCA:
       kind: linux
       image: sdwan-client:latest
+      exec:
+        - "ip addr add 10.0.1.10/24 dev eth1"
     PCB:
       kind: linux
       image: sdwan-client:latest
+      exec:
+        - "ip addr add 10.0.1.11/24 dev eth1"
+    PCC:
+      kind: linux
+      image: sdwan-client:latest
+      exec:
+        - "ip addr add 10.10.10.1/30 dev eth1"
+        - "ip addr add 10.10.10.5/30 dev eth2"
+        - "ip addr add 10.10.10.9/30 dev eth3"
+
   links:
+    # plan data
     - endpoints: ["A:eth3", "B:eth3"]
     - endpoints: ["B:eth2", "C:eth2"]
     - endpoints: ["PCA:eth1", "A:eth1"]
-    - endpoints: ["PCA:eth2", "B:eth1"]
-    - endpoints: ["PCA:eth3", "C:eth1"]
     - endpoints: ["PCB:eth1", "C:eth3"]
+    # plan de gestion (PCC)
+    - endpoints: ["PCC:eth1", "A:eth4"]
+    - endpoints: ["PCC:eth2", "B:eth4"]
+    - endpoints: ["PCC:eth3", "C:eth4"]
