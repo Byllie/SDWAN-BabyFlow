@@ -23,17 +23,17 @@ topology:
     S1:
       kind: linux
       labels: {graph-level: 1, graph-icon: spine}
-      env: {MGMT_IP: 10.10.10.2/30, MGMT_PORT: eth5}
+      env: {MGMT_IP: 10.10.10.2/30, MGMT_PORT: eth5, DATA_PORTS: "eth1 eth2 eth3 eth4"}
     S2:
       kind: linux
       labels: {graph-level: 1, graph-icon: spine}
-      env: {MGMT_IP: 10.10.10.6/30, MGMT_PORT: eth5}
+      env: {MGMT_IP: 10.10.10.6/30, MGMT_PORT: eth5, DATA_PORTS: "eth1 eth2 eth3 eth4"}
 
     # --- Leaves : baie 1 (L1, L2) et baie 2 (L3, L4) ---
-    L1: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}}
-    L2: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}}
-    L3: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}}
-    L4: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}}
+    L1: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}, env: {DATA_PORTS: "eth1 eth2 eth3 eth4 eth5 eth6"}}
+    L2: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}, env: {DATA_PORTS: "eth1 eth2 eth3 eth4 eth5 eth6"}}
+    L3: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}, env: {DATA_PORTS: "eth1 eth2 eth3 eth4 eth5 eth6"}}
+    L4: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}, env: {DATA_PORTS: "eth1 eth2 eth3 eth4 eth5 eth6"}}
 
     # --- Machines : baie 1 (H1-H4) et baie 2 (H5-H8) ---
     H1: {kind: linux, image: sdwan-client:latest, labels: {graph-level: 3, graph-icon: client}, exec: ["ip addr add 10.0.1.1/24 dev eth1"]}
