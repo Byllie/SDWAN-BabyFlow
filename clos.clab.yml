@@ -1,0 +1,81 @@
+name: clos
+
+topology:
+  kinds:
+    linux:
+      image: sdwan-ovs:latest
+      env:
+        STP: "1"
+      sysctls:
+        net.ipv4.conf.all.arp_ignore: 1
+
+  nodes:
+    # --- Orchestrateur : relié uniquement aux spines ---
+    PCC:
+      kind: linux
+      image: sdwan-client:latest
+      labels: {graph-level: 0, graph-icon: controller}
+      exec:
+        - "ip addr add 10.10.10.1/30 dev eth1"
+        - "ip addr add 10.10.10.5/30 dev eth2"
+
+    # --- Spines (gérés par PCC) ---
+    S1:
+      kind: linux
+      labels: {graph-level: 1, graph-icon: spine}
+      env: {MGMT_IP: 10.10.10.2/30, MGMT_PORT: eth5}
+    S2:
+      kind: linux
+      labels: {graph-level: 1, graph-icon: spine}
+      env: {MGMT_IP: 10.10.10.6/30, MGMT_PORT: eth5}
+
+    # --- Leaves : baie 1 (L1, L2) et baie 2 (L3, L4) ---
+    L1: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}}
+    L2: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}}
+    L3: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}}
+    L4: {kind: linux, labels: {graph-level: 2, graph-icon: leaf}}
+
+    # --- Machines : baie 1 (H1-H4) et baie 2 (H5-H8) ---
+    H1: {kind: linux, image: sdwan-client:latest, labels: {graph-level: 3, graph-icon: client}, exec: ["ip addr add 10.0.1.1/24 dev eth1"]}
+    H2: {kind: linux, image: sdwan-client:latest, labels: {graph-level: 3, graph-icon: client}, exec: ["ip addr add 10.0.1.2/24 dev eth1"]}
+    H3: {kind: linux, image: sdwan-client:latest, labels: {graph-level: 3, graph-icon: client}, exec: ["ip addr add 10.0.1.3/24 dev eth1"]}
+    H4: {kind: linux, image: sdwan-client:latest, labels: {graph-level: 3, graph-icon: client}, exec: ["ip addr add 10.0.1.4/24 dev eth1"]}
+    H5: {kind: linux, image: sdwan-client:latest, labels: {graph-level: 3, graph-icon: client}, exec: ["ip addr add 10.0.1.5/24 dev eth1"]}
+    H6: {kind: linux, image: sdwan-client:latest, labels: {graph-level: 3, graph-icon: client}, exec: ["ip addr add 10.0.1.6/24 dev eth1"]}
+    H7: {kind: linux, image: sdwan-client:latest, labels: {graph-level: 3, graph-icon: client}, exec: ["ip addr add 10.0.1.7/24 dev eth1"]}
+    H8: {kind: linux, image: sdwan-client:latest, labels: {graph-level: 3, graph-icon: client}, exec: ["ip addr add 10.0.1.8/24 dev eth1"]}
+
+  links:
+    # --- spines <-> leaves ---
+    - endpoints: ["S1:eth1", "L1:eth1"]
+    - endpoints: ["S1:eth2", "L2:eth1"]
+    - endpoints: ["S1:eth3", "L3:eth1"]
+    - endpoints: ["S1:eth4", "L4:eth1"]
+    - endpoints: ["S2:eth1", "L1:eth2"]
+    - endpoints: ["S2:eth2", "L2:eth2"]
+    - endpoints: ["S2:eth3", "L3:eth2"]
+    - endpoints: ["S2:eth4", "L4:eth2"]
+
+    # --- baie 1 : H1-H4 reliés à L1 (eth1) et L2 (eth2) ---
+    - endpoints: ["L1:eth3", "H1:eth1"]
+    - endpoints: ["L1:eth4", "H2:eth1"]
+    - endpoints: ["L1:eth5", "H3:eth1"]
+    - endpoints: ["L1:eth6", "H4:eth1"]
+    - endpoints: ["L2:eth3", "H1:eth2"]
+    - endpoints: ["L2:eth4", "H2:eth2"]
+    - endpoints: ["L2:eth5", "H3:eth2"]
+    - endpoints: ["L2:eth6", "H4:eth2"]
+
+    # --- baie 2 : H5-H8 reliés à L3 (eth1) et L4 (eth2) ---
+    - endpoints: ["L3:eth3", "H5:eth1"]
+    - endpoints: ["L3:eth4", "H6:eth1"]
+    - endpoints: ["L3:eth5", "H7:eth1"]
+    - endpoints: ["L3:eth6", "H8:eth1"]
+    - endpoints: ["L4:eth3", "H5:eth2"]
+    - endpoints: ["L4:eth4", "H6:eth2"]
+    - endpoints: ["L4:eth5", "H7:eth2"]
+    - endpoints: ["L4:eth6", "H8:eth2"]
+
+    # --- gestion : PCC <-> spines uniquement ---
+    - endpoints: ["PCC:eth1", "S1:eth5"]
+    - endpoints: ["PCC:eth2", "S2:eth5"]

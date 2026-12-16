@@ -5,6 +5,15 @@ MGMT_PORT="${MGMT_PORT:-}"
 MGMT_IP="${MGMT_IP:-}"
 NODE_IP="${NODE_IP:-}"
 
+# Attendre que containerlab ait créé tous les câbles du nœud
+if [ -n "${CLAB_INTFS:-}" ]; then
+    for i in $(seq 1 60); do
+        n=$(ls /sys/class/net | grep -cE '^eth[1-9][0-9]*$' || true)
+        [ "$n" -ge "$CLAB_INTFS" ] && break
+        sleep 1
+    done
+fi
+
 # Lance ovsdb-server et ovs-vswitchd (script officiel OVS, prêt à son retour)
 /usr/share/openvswitch/scripts/ovs-ctl --system-id=random start
 
@@ -21,6 +30,9 @@ ARGS=(--may-exist add-br br0
 for ifc in $DATA_IFACES; do
     ARGS+=(-- --may-exist add-port br0 "$ifc")
 done
+if [ -n "${STP:-}" ]; then
+    ARGS+=(-- set bridge br0 rstp_enable=true)
+fi
 if [ -n "$MGMT_IP" ]; then
     ARGS+=(-- --may-exist add-br br-mgmt
            -- set bridge br-mgmt protocols=OpenFlow13
@@ -44,5 +56,16 @@ fi
 
 ovs-vsctl show
 echo "OVS prêt sur $(hostname)"
+
+# Branche les interfaces créées par containerlab après le démarrage
+(
+  while true; do
+    for ifc in $(ls /sys/class/net | grep -E '^eth[0-9]+$' | grep -vx 'eth0' | grep -vx "$MGMT_PORT" || true); do
+      ovs-vsctl --may-exist add-port br0 "$ifc" 2>/dev/null || true
+      ip link set "$ifc" up 2>/dev/null || true
+    done
+    sleep 2
+  done
+) &
 
 exec sleep infinity
