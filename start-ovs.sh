@@ -50,6 +50,9 @@ fi
 # Bridges et ports en une seule transaction ovs-vsctl
 ARGS=(--may-exist add-br br0
       -- set bridge br0 protocols=OpenFlow13)
+if [ -n "${STP:-}" ]; then
+    ARGS+=(-- set bridge br0 rstp_enable=true)
+fi
 for ifc in $DATA_IFACES; do
     ARGS+=(-- --may-exist add-port br0 "$ifc")
 done
