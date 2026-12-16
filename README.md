@@ -11,9 +11,7 @@ configure les switchs à distance.
                        /     |      \
                   (mgmt)  (mgmt)  (mgmt)
                     |       |       |
-                  +-+-----+-+-----+-+
-        PCA --------+  A  +--+  B  +--+  C  +-------- PCB
-                  +---------+  +----+  +----+
+        PCA ------  A  ---  B  ---  C  ----- PCB
 ```
 
 | Lien          | Endpoint A | Endpoint B | Plan    |
