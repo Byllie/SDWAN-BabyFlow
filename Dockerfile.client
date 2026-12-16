@@ -7,8 +7,12 @@ RUN apt-get update -qq \
         iputils-ping \
         net-tools \
         openvswitch-switch \
+        python3 \
+        python3-pip \
  && rm -rf /var/lib/apt/lists/*
 
+# Dépendances Python de l'orchestrateur
+COPY requirements.txt /tmp/requirements.txt
+RUN pip3 install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
 
-CMD [ "sleep", "1d" ]
-
+CMD [ "sleep", "infinity" ]
