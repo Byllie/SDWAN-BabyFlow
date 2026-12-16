@@ -8,16 +8,19 @@ topology:
     A:
       kind: linux
       env:
+        DATA_PORTS: "eth1 eth3"
         MGMT_IP: 10.10.10.2/30
         MGMT_PORT: eth4
     B:
       kind: linux
       env:
+        DATA_PORTS: "eth2 eth3"
         MGMT_IP: 10.10.10.6/30
         MGMT_PORT: eth4
     C:
       kind: linux
       env:
+        DATA_PORTS: "eth2 eth3"
         MGMT_IP: 10.10.10.10/30
         MGMT_PORT: eth4
     PCA:

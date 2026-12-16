@@ -4,6 +4,7 @@ set -euo pipefail
 MGMT_PORT="${MGMT_PORT:-}"
 MGMT_IP="${MGMT_IP:-}"
 NODE_IP="${NODE_IP:-}"
+DATA_PORTS="${DATA_PORTS:-}"
 
 # Charge le module kernel côté hôte (conteneur privilégié) si absent
 modprobe openvswitch 2>/dev/null || true
@@ -11,12 +12,40 @@ modprobe openvswitch 2>/dev/null || true
 # Lance ovsdb-server et ovs-vswitchd (script officiel OVS, prêt à son retour)
 /usr/share/openvswitch/scripts/ovs-ctl --system-id=random start
 
-# Interfaces data : toutes les ethN sauf eth0 et le port de gestion
-DATA_IFACES=$(ls /sys/class/net \
-    | grep -E '^eth[0-9]+$' \
-    | grep -vx 'eth0' \
-    | grep -vx "$MGMT_PORT" \
-    || true)
+# Containerlab câble les liens APRÈS le démarrage du conteneur :
+# on attend l'apparition des interfaces attendues (DATA_PORTS + MGMT_PORT),
+# piloté par les événements netlink (ip monitor), sans polling.
+WAIT_FOR=""
+for p in $DATA_PORTS $MGMT_PORT; do
+    [ -n "$p" ] && WAIT_FOR="$WAIT_FOR $p"
+done
+if [ -n "$WAIT_FOR" ]; then
+    MISSING="$WAIT_FOR"
+    while [ -n "$MISSING" ]; do
+        MISSING=""
+        for p in $WAIT_FOR; do
+            ip link show "$p" >/dev/null 2>&1 || MISSING="$MISSING $p"
+        done
+        if [ -n "$MISSING" ]; then
+            # bloque jusqu'au prochain événement réseau (10s max)
+            read -r _ < <(timeout 10 ip monitor link) || {
+                echo "AVERTISSEMENT : interfaces absentes :$MISSING" >&2
+                break
+            }
+        fi
+    done
+fi
+
+if [ -n "$DATA_PORTS" ]; then
+    DATA_IFACES="$DATA_PORTS"
+else
+    # sans DATA_PORTS : toutes les ethN sauf eth0 et le port de gestion
+    DATA_IFACES=$(ls /sys/class/net \
+        | grep -E '^eth[0-9]+$' \
+        | grep -vx 'eth0' \
+        | grep -vx "$MGMT_PORT" \
+        || true)
+fi
 
 # Bridges et ports en une seule transaction ovs-vsctl
 ARGS=(--may-exist add-br br0
