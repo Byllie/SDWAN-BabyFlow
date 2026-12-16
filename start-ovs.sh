@@ -5,6 +5,9 @@ MGMT_PORT="${MGMT_PORT:-}"
 MGMT_IP="${MGMT_IP:-}"
 NODE_IP="${NODE_IP:-}"
 
+# Charge le module kernel côté hôte (conteneur privilégié) si absent
+modprobe openvswitch 2>/dev/null || true
+
 # Lance ovsdb-server et ovs-vswitchd (script officiel OVS, prêt à son retour)
 /usr/share/openvswitch/scripts/ovs-ctl --system-id=random start
 
