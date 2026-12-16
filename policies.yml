@@ -1,0 +1,7 @@
+- id: 1
+  switch: C
+  priority: 100
+  match:
+    proto: icmp
+    ip_dst: PCB
+  action: drop

@@ -1,2 +1,3 @@
 python-openflow==2021.1
 PyYAML==6.0.3
+os-ken==5.0.0
